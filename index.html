@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Auth</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+        input {
+            margin-bottom: 1rem;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #5a6fd8;
+        }
+        .message {
+            margin-top: 1rem;
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .tabs {
+            display: flex;
+            margin-bottom: 1rem;
+        }
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        .tab.active {
+            border-bottom: 3px solid #667eea;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Auth Demo</h1>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab(0)">Login</div>
+            <div class="tab" onclick="switchTab(1)">Sign Up</div>
+        </div>
+
+        <div id="login-form">
+            <form id="loginForm">
+                <input type="email" id="loginEmail" placeholder="Email" required>
+                <input type="password" id="loginPassword" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+
+        <div id="signup-form" style="display: none;">
+            <form id="signupForm">
+                <input type="text" id="signupName" placeholder="Full Name" required>
+                <input type="email" id="signupEmail" placeholder="Email" required>
+                <input type="password" id="signupPassword" placeholder="Password" required>
+                <button type="submit">Sign Up</button>
+            </form>
+        </div>
+
+        <div id="message"></div>
+        
+        <p style="text-align: center; margin-top: 1rem; font-size: 0.9em; color: #666;">
+            Demo only - No real backend
+        </p>
+    </div>
+
+    <script>
+        let currentTab = 0;
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach((t, i) => {
+                t.classList.toggle('active', i === tab);
+            });
+            
+            document.getElementById('login-form').style.display = tab === 0 ? 'block' : 'none';
+            document.getElementById('signup-form').style.display = tab === 1 ? 'block' : 'none';
+        }
+
+        // Fake users for demo
+        const fakeUsers = [
+            { email: "user@example.com", password: "password123", name: "Demo User" }
+        ];
+
+        function showMessage(text, isSuccess) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${isSuccess ? 'success' : 'error'}`;
+            setTimeout(() => msg.textContent = '', 5000);
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = fakeUsers.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                showMessage(`Welcome back, ${user.name}!`, true);
+                // Simulate dashboard redirect
+                setTimeout(() => {
+                    alert('Logged in successfully! (Demo)');
+                }, 1000);
+            } else {
+                showMessage('Invalid credentials. Try: user@example.com / password123', false);
+            }
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            
+            // Add to fake users
+            fakeUsers.push({ email, password, name });
+            showMessage(`Account created for ${name}! You can now login.`, true);
+            
+            // Switch to login
+            switchTab(0);
+        });
+    </script>
+</body>
+</html>
